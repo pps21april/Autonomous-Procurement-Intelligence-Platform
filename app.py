@@ -7,6 +7,7 @@ and exposes the platform through a Gradio web UI on port 7860.
 
 from __future__ import annotations
 
+import atexit
 import json
 import mimetypes
 import os
@@ -18,7 +19,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-import gradio as gr
+# Disable Gradio's Node.js SSR proxy before importing gradio
+# (HF Spaces enables it by default on Gradio 6).
+os.environ["GRADIO_SSR_MODE"] = "false"
+
+import gradio as gr  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parent
 if str(_ROOT) not in sys.path:
@@ -29,8 +34,10 @@ from frontend.api_client import APIError, ProcureAIAPIClient  # noqa: E402
 _BACKEND_URL = "http://127.0.0.1:8000"
 _HEALTH_URL = f"{_BACKEND_URL}/api/v1/health"
 _STARTUP_LOCK = threading.Lock()
+_STARTUP_DONE = threading.Event()
+_BACKEND_STATE = "idle"  # idle | starting | ready | error
 _BACKEND_ERROR: str | None = None
-_BACKEND_STARTED = False
+_BACKEND_PROC: subprocess.Popen[bytes] | None = None
 
 DEMO_ACCOUNTS = {
     "Analyst": ("analyst@procureai.demo", os.getenv("DEMO_ANALYST_PASSWORD", "AnalystDemo123!")),
@@ -64,16 +71,32 @@ def _run_step(label: str, cmd: list[str], *, fatal: bool = True) -> None:
             raise RuntimeError(msg)
 
 
-def ensure_backend_started() -> str | None:
-    """Start the FastAPI backend once per process."""
-    global _BACKEND_STARTED, _BACKEND_ERROR
-    with _STARTUP_LOCK:
-        if _BACKEND_STARTED:
-            return _BACKEND_ERROR
-        _BACKEND_STARTED = True
+def _shutdown_backend() -> None:
+    """Terminate the FastAPI child process cleanly when Gradio exits."""
+    global _BACKEND_PROC
+    proc = _BACKEND_PROC
+    if proc is None or proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    finally:
+        _BACKEND_PROC = None
 
+
+atexit.register(_shutdown_backend)
+
+
+def _start_backend_worker() -> None:
+    """Run migrations, seeding, RAG indexing, and launch FastAPI on 127.0.0.1:8000."""
+    global _BACKEND_STATE, _BACKEND_ERROR, _BACKEND_PROC
+    try:
         if _is_backend_healthy():
-            return None
+            _BACKEND_ERROR = None
+            _BACKEND_STATE = "ready"
+            return
 
         database_url = os.environ.get("DATABASE_URL", "").strip()
         if not database_url:
@@ -81,55 +104,91 @@ def ensure_backend_started() -> str | None:
                 "DATABASE_URL is not set. Add your Neon PostgreSQL connection string as a "
                 "Secret named `DATABASE_URL` in this Space's Settings, then restart the Space."
             )
-            return _BACKEND_ERROR
+            _BACKEND_STATE = "error"
+            return
 
         os.environ.setdefault("APP_ENV", "staging")
         os.environ.setdefault("APP_DEBUG", "false")
         os.environ.setdefault("CHECKPOINT_DATABASE_URL", database_url)
 
-        try:
+        _run_step(
+            "Running Alembic migrations",
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
+        )
+        if os.environ.get("AUTO_SEED_DB", "true").strip().lower() in {"1", "true", "yes"}:
             _run_step(
-                "Running Alembic migrations",
-                [sys.executable, "-m", "alembic", "upgrade", "head"],
+                "Seeding vendors, purchase history, and demo users",
+                [sys.executable, "-m", "scripts.seed_db"],
             )
-            if os.environ.get("AUTO_SEED_DB", "true").strip().lower() in {"1", "true", "yes"}:
-                _run_step(
-                    "Seeding vendors, purchase history, and demo users",
-                    [sys.executable, "-m", "scripts.seed_db"],
-                )
-            if os.environ.get("AUTO_INDEX_RAG", "true").strip().lower() in {"1", "true", "yes"}:
-                _run_step(
-                    "Indexing procurement policies & vendor history into ChromaDB",
-                    [sys.executable, "-m", "scripts.index_rag"],
-                    fatal=False,
-                )
-
-            print("[hf-gradio] Starting FastAPI backend on 127.0.0.1:8000...", flush=True)
-            subprocess.Popen(
-                [
-                    sys.executable,
-                    "-m",
-                    "uvicorn",
-                    "app.main:app",
-                    "--host",
-                    "127.0.0.1",
-                    "--port",
-                    "8000",
-                ],
-                cwd=str(_ROOT),
+        if os.environ.get("AUTO_INDEX_RAG", "true").strip().lower() in {"1", "true", "yes"}:
+            _run_step(
+                "Indexing procurement policies & vendor history into ChromaDB",
+                [sys.executable, "-m", "scripts.index_rag"],
+                fatal=False,
             )
 
-            for attempt in range(1, 91):
-                if _is_backend_healthy(timeout=2.0):
-                    print(f"[hf-gradio] FastAPI ready (attempt {attempt}).", flush=True)
-                    return None
-                time.sleep(1)
+        print("[hf-gradio] Starting FastAPI backend on 127.0.0.1:8000...", flush=True)
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "app.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8000",
+            ],
+            cwd=str(_ROOT),
+        )
+        _BACKEND_PROC = proc
 
-            _BACKEND_ERROR = "FastAPI backend did not become healthy within 90 seconds."
-            return _BACKEND_ERROR
-        except Exception as exc:
-            _BACKEND_ERROR = f"Backend startup failed: {exc}"
-            return _BACKEND_ERROR
+        for attempt in range(1, 91):
+            if _is_backend_healthy(timeout=2.0):
+                print(f"[hf-gradio] FastAPI ready (attempt {attempt}).", flush=True)
+                _BACKEND_ERROR = None
+                _BACKEND_STATE = "ready"
+                return
+            if proc.poll() is not None:
+                _BACKEND_ERROR = f"FastAPI backend exited unexpectedly with code {proc.returncode}."
+                _BACKEND_STATE = "error"
+                return
+            time.sleep(1)
+
+        _BACKEND_ERROR = "FastAPI backend did not become healthy within 90 seconds."
+        _BACKEND_STATE = "error"
+    except Exception as exc:
+        _BACKEND_ERROR = f"Backend startup failed: {exc}"
+        _BACKEND_STATE = "error"
+    finally:
+        _STARTUP_DONE.set()
+
+
+def start_backend_background() -> None:
+    """Kick off backend startup once in a daemon thread so port 7860 binds immediately."""
+    global _BACKEND_STATE
+    with _STARTUP_LOCK:
+        if _BACKEND_STATE in {"starting", "ready", "error"}:
+            return
+        _BACKEND_STATE = "starting"
+        _STARTUP_DONE.clear()
+        threading.Thread(
+            target=_start_backend_worker,
+            name="hf-backend-startup",
+            daemon=True,
+        ).start()
+
+
+def ensure_backend_started(wait: bool = True, timeout: float = 120.0) -> str | None:
+    """Ensure backend startup has been triggered; optionally wait for completion."""
+    start_backend_background()
+    if wait and _BACKEND_STATE == "starting":
+        _STARTUP_DONE.wait(timeout=timeout)
+    if _BACKEND_STATE == "error":
+        return _BACKEND_ERROR
+    if _BACKEND_STATE == "starting":
+        return "FastAPI backend is still starting up. Please try again in a moment."
+    return None
 
 
 def _client(token: str | None = None) -> ProcureAIAPIClient:
@@ -137,14 +196,22 @@ def _client(token: str | None = None) -> ProcureAIAPIClient:
 
 
 def _health_status() -> str:
-    err = ensure_backend_started()
-    if err:
-        return f"### Backend Status: Error\n{err}"
-    try:
-        data = _client().health()
-        return f"### Backend Status: Healthy\n```json\n{json.dumps(data, indent=2)}\n```"
-    except Exception as exc:
-        return f"### Backend Status: Unreachable\n{exc}"
+    if _is_backend_healthy():
+        try:
+            data = _client().health()
+            return f"### Backend Status: Healthy\n```json\n{json.dumps(data, indent=2)}\n```"
+        except Exception as exc:
+            return f"### Backend Status: Unreachable\n{exc}"
+    start_backend_background()
+    if _BACKEND_STATE == "error":
+        return f"### Backend Status: Error\n{_BACKEND_ERROR}"
+    if _BACKEND_STATE == "starting":
+        return (
+            "### Backend Status: Starting...\n"
+            "FastAPI backend is initializing (migrations, seeding, RAG indexing). "
+            "Click **Refresh Backend Status** in a moment."
+        )
+    return "### Backend Status: Unreachable\nBackend is not responding yet."
 
 
 def _login(email: str, password: str) -> tuple[str | None, str]:
@@ -280,9 +347,6 @@ def _rag_search(token: str | None, query: str, scope: str, top_k: int) -> str:
         return f"Search error: {exc}"
 
 
-# Start the backend eagerly when running on Hugging Face Spaces
-_INITIAL_ERROR = ensure_backend_started()
-
 with gr.Blocks(title="ProcureAI — Autonomous Procurement Intelligence Platform") as demo:
     token_state = gr.State(value=None)
     run_id_state = gr.State(value="")
@@ -291,13 +355,16 @@ with gr.Blocks(title="ProcureAI — Autonomous Procurement Intelligence Platform
         "# ProcureAI — Autonomous Procurement Intelligence Platform\n"
         "Multi-agent procurement analysis powered by **FastAPI + LangGraph + ChromaDB + Neon PostgreSQL**."
     )
-    if _INITIAL_ERROR:
-        gr.Markdown(f"> **Startup notice:** {_INITIAL_ERROR}")
 
     with gr.Tab("1. Sign In & Status"):
-        status_md = gr.Markdown(_health_status())
+        status_md = gr.Markdown(
+            "### Backend Status: Starting...\n"
+            "FastAPI backend is initializing (migrations, seeding, RAG indexing). "
+            "Click **Refresh Backend Status** in a moment."
+        )
         refresh_btn = gr.Button("Refresh Backend Status")
         refresh_btn.click(fn=_health_status, outputs=[status_md])
+        demo.load(fn=_health_status, outputs=[status_md])
 
         gr.Markdown("### Account Login")
         email_in = gr.Textbox(label="Email", placeholder="analyst@procureai.demo")
@@ -376,4 +443,10 @@ with gr.Blocks(title="ProcureAI — Autonomous Procurement Intelligence Platform
         )
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=int(os.getenv("PORT", "7860")))
+    start_backend_background()
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.getenv("PORT", "7860")),
+        ssr_mode=False,
+        prevent_thread_lock=False,
+    )
