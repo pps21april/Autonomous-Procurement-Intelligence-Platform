@@ -83,7 +83,7 @@ def ensure_backend_started() -> str | None:
             )
             return _BACKEND_ERROR
 
-        os.environ.setdefault("APP_ENV", "production")
+        os.environ.setdefault("APP_ENV", "staging")
         os.environ.setdefault("APP_DEBUG", "false")
         os.environ.setdefault("CHECKPOINT_DATABASE_URL", database_url)
 
