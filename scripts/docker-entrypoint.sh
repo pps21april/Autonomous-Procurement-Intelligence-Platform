@@ -10,6 +10,7 @@ raw = os.environ.get("CHECKPOINT_DATABASE_URL") or os.environ.get("DATABASE_URL"
 dsn = (
     raw.replace("postgresql+asyncpg://", "postgresql://", 1)
        .replace("postgresql+psycopg://", "postgresql://", 1)
+       .replace("postgres://", "postgresql://", 1)
 )
 if not dsn.startswith("postgresql://"):
     print("[entrypoint] Non-PostgreSQL DATABASE_URL detected; skipping DB wait.")

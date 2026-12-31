@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,6 +31,18 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://procureai:procureai_dev_password@localhost:5432/procureai"
     )
     db_echo: bool = False
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        """Ensure managed Postgres URLs (postgres:// or postgresql://) use asyncpg."""
+        if not isinstance(value, str):
+            return value
+        if value.startswith("postgres://"):
+            return "postgresql+asyncpg://" + value.removeprefix("postgres://")
+        if value.startswith("postgresql://"):
+            return "postgresql+asyncpg://" + value.removeprefix("postgresql://")
+        return value
 
     # Storage
     storage_backend: Literal["local"] = "local"
@@ -104,6 +116,8 @@ class Settings(BaseSettings):
         raw = self.checkpoint_database_url or self.database_url
         if raw.startswith("sqlite"):
             return None
+        if raw.startswith("postgres://"):
+            return "postgresql://" + raw.removeprefix("postgres://")
         if raw.startswith("postgresql+asyncpg://"):
             return "postgresql://" + raw.removeprefix("postgresql+asyncpg://")
         if raw.startswith("postgresql+psycopg://"):
