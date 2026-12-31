@@ -1,0 +1,115 @@
+[
+  {
+    "code": "VND-A-APEX",
+    "name": "Apex Enterprise Systems",
+    "category": "Laptops",
+    "contact_person": "Rohan Mehta",
+    "contact_email": "enterprise.sales@apexsystems.example.in",
+    "location": "Bengaluru, KA",
+    "payment_terms": "Net 30",
+    "reliability_score": 93.5,
+    "is_active": true,
+    "metadata_json": {
+      "iso_certified": true,
+      "preferred_tier": "Tier 1",
+      "annual_contract_active": true
+    }
+  },
+  {
+    "code": "VND-B-TECHNOVA",
+    "name": "TechNova Solutions",
+    "category": "Laptops",
+    "contact_person": "Priya Nair",
+    "contact_email": "bids@technovasolutions.example.in",
+    "location": "Hyderabad, TS",
+    "payment_terms": "Net 45",
+    "reliability_score": 86.0,
+    "is_active": true,
+    "metadata_json": {
+      "iso_certified": true,
+      "preferred_tier": "Tier 2",
+      "annual_contract_active": false
+    }
+  },
+  {
+    "code": "VND-C-VERTEX",
+    "name": "Vertex Hardware Pvt Ltd",
+    "category": "Laptops",
+    "contact_person": "Ankit Sharma",
+    "contact_email": "quotes@vertexhardware.example.in",
+    "location": "Gurugram, HR",
+    "payment_terms": "Net 30",
+    "reliability_score": 74.5,
+    "is_active": true,
+    "metadata_json": {
+      "iso_certified": false,
+      "preferred_tier": "Tier 3",
+      "annual_contract_active": false
+    }
+  },
+  {
+    "code": "VND-D-CLOUDCORE",
+    "name": "CloudCore Infrastructure",
+    "category": "Servers",
+    "contact_person": "Kavita Deshmukh",
+    "contact_email": "procurement@cloudcore.example.in",
+    "location": "Pune, MH",
+    "payment_terms": "Net 45",
+    "reliability_score": 91.0,
+    "is_active": true,
+    "metadata_json": {
+      "iso_certified": true,
+      "preferred_tier": "Tier 1",
+      "annual_contract_active": true
+    }
+  },
+  {
+    "code": "VND-E-NETBRIDGE",
+    "name": "NetBridge Technologies",
+    "category": "Networking",
+    "contact_person": "Suresh Iyer",
+    "contact_email": "sales@netbridge.example.in",
+    "location": "Chennai, TN",
+    "payment_terms": "Net 30",
+    "reliability_score": 88.5,
+    "is_active": true,
+    "metadata_json": {
+      "iso_certified": true,
+      "preferred_tier": "Tier 2",
+      "annual_contract_active": true
+    }
+  },
+  {
+    "code": "VND-F-PERIPHERIX",
+    "name": "Peripherix Office Gear",
+    "category": "Peripherals",
+    "contact_person": "Neha Kulkarni",
+    "contact_email": "orders@peripherix.example.in",
+    "location": "Mumbai, MH",
+    "payment_terms": "Net 15",
+    "reliability_score": 82.0,
+    "is_active": true,
+    "metadata_json": {
+      "iso_certified": true,
+      "preferred_tier": "Tier 2",
+      "annual_contract_active": false
+    }
+  },
+  {
+    "code": "VND-G-LEGACYIT",
+    "name": "LegacyIT Traders",
+    "category": "Laptops",
+    "contact_person": "Vikram Joshi",
+    "contact_email": "info@legacyit.example.in",
+    "location": "Noida, UP",
+    "payment_terms": "Advance 50%",
+    "reliability_score": 58.0,
+    "is_active": false,
+    "metadata_json": {
+      "iso_certified": false,
+      "preferred_tier": "Inactive",
+      "annual_contract_active": false,
+      "deactivation_reason": "Repeated SLA breaches in FY2025"
+    }
+  }
+]

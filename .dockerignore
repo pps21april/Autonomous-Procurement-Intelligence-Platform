@@ -1,0 +1,27 @@
+# Version control & local tooling
+.git
+.gitignore
+.venv
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.vscode
+.idea
+
+# Secrets & local runtime state (never bake into images)
+.env
+.env.*
+!.env.example
+data/uploads/
+data/chroma/
+*.db
+*.sqlite
+*.sqlite3
+
+# Docs & tests (not needed in runtime image)
+tests/
+README.md
+*.log

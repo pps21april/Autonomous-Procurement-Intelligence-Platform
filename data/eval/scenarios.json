@@ -1,0 +1,500 @@
+{
+  "dataset_version": "1.0.0",
+  "description": "ProcureAI golden evaluation benchmark covering extraction validation, hybrid routing, deterministic weighted scoring, policy gating, RAG grounding, negotiation confidentiality, HITL interrupts, and fault recovery.",
+  "currency": "INR",
+  "scenarios": [
+    {
+      "id": "S01_demo_500_laptops_balanced",
+      "category": "scoring_and_routing",
+      "description": "Standard 500-laptop RFQ with balanced weights (40/20/15/15/10) and compare-only intent.",
+      "user_query": "Compare these three vendor quotations for 500 laptops considering price, delivery, warranty, and historical performance.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {
+          "filename": "vendor_a_apex_500_laptops.pdf",
+          "use_sample_file": true,
+          "vendor_code": "VND-A-APEX",
+          "vendor_name": "Apex Enterprise Systems",
+          "total_price": 3500000.00,
+          "currency": "INR",
+          "delivery_days": 7,
+          "warranty_months": 36,
+          "payment_terms": "Net 30",
+          "line_items": [{"description": "ThinkBook 14 Gen 7 (i7/16GB/512GB)", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]
+        },
+        {
+          "filename": "vendor_b_technova_500_laptops.xlsx",
+          "use_sample_file": true,
+          "vendor_code": "VND-B-TECHNOVA",
+          "vendor_name": "TechNova Solutions",
+          "total_price": 3300000.00,
+          "currency": "INR",
+          "delivery_days": 10,
+          "warranty_months": 24,
+          "payment_terms": "Net 45",
+          "line_items": [{"description": "ProBook 440 G11 (i7/16GB/512GB)", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]
+        },
+        {
+          "filename": "vendor_c_vertex_500_laptops.docx",
+          "use_sample_file": true,
+          "vendor_code": "VND-C-VERTEX",
+          "vendor_name": "Vertex Hardware Pvt Ltd",
+          "total_price": 3700000.00,
+          "currency": "INR",
+          "delivery_days": 15,
+          "warranty_months": 36,
+          "payment_terms": "Net 30",
+          "line_items": [{"description": "ThinkPad E14 Gen 6 (i7/16GB/512GB)", "quantity": 500, "unit_price": 7400.00, "extended_total": 3700000.00}]
+        }
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA", "VND-C-VERTEX"],
+        "disqualified_vendor_codes": [],
+        "required_approver_contains": "VP of Operations",
+        "meets_min_quotations": true,
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Approved balanced recommendation."}]
+    },
+    {
+      "id": "S02_demo_500_laptops_price_heavy",
+      "category": "reweighting",
+      "description": "Same 500 laptops with price-heavy weights (80/5/5/5/5) flips winner to lowest bidder TechNova.",
+      "user_query": "Compare the 500 laptop quotes prioritizing lowest cost above everything else.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 80, "delivery": 5, "warranty": 5, "history": 5, "compliance": 5},
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]},
+        {"filename": "vertex.docx", "vendor_code": "VND-C-VERTEX", "vendor_name": "Vertex Hardware Pvt Ltd", "total_price": 3700000.00, "currency": "INR", "delivery_days": 15, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7400.00, "extended_total": 3700000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-B-TECHNOVA",
+        "ranking_order": ["VND-B-TECHNOVA", "VND-A-APEX", "VND-C-VERTEX"],
+        "disqualified_vendor_codes": [],
+        "required_approver_contains": "VP of Operations",
+        "meets_min_quotations": true,
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Cost-sensitive budget approved."}]
+    },
+    {
+      "id": "S03_demo_500_laptops_negotiate_approve",
+      "category": "negotiation_hitl",
+      "description": "End-to-end compare, negotiate, draft email, HITL interrupt, and manager approval.",
+      "user_query": "Compare these quotations for 500 laptops, recommend the best vendor, and prepare a negotiation email.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]},
+        {"filename": "vertex.docx", "vendor_code": "VND-C-VERTEX", "vendor_name": "Vertex Hardware Pvt Ltd", "total_price": 3700000.00, "currency": "INR", "delivery_days": 15, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7400.00, "extended_total": 3700000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_and_negotiate",
+        "negotiation_requested": true,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA", "VND-C-VERTEX"],
+        "disqualified_vendor_codes": [],
+        "required_approver_contains": "VP of Operations",
+        "meets_min_quotations": true,
+        "final_status": "completed",
+        "approval_status": "approved",
+        "must_draft_email": true,
+        "must_pass_review": true
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Negotiation draft looks sharp; approved."}]
+    },
+    {
+      "id": "S04_demo_500_laptops_negotiate_reject",
+      "category": "negotiation_hitl",
+      "description": "Manager rejects proposed award and negotiation draft during HITL pause.",
+      "user_query": "Evaluate 500 laptop quotes and draft a counter-offer email for the top vendor.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_and_negotiate",
+        "negotiation_requested": true,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA"],
+        "disqualified_vendor_codes": [],
+        "meets_min_quotations": false,
+        "final_status": "completed",
+        "approval_status": "rejected",
+        "must_draft_email": true
+      },
+      "hitl_actions": [{"action": "reject", "comment": "Need 3rd competitive quote per policy before awarding."}]
+    },
+    {
+      "id": "S05_demo_500_laptops_request_changes",
+      "category": "negotiation_hitl",
+      "description": "Manager requests email revisions, graph loops back to negotiation agent, then approves rev 2.",
+      "user_query": "Compare 500 laptop bids and prepare a vendor negotiation email.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]},
+        {"filename": "vertex.docx", "vendor_code": "VND-C-VERTEX", "vendor_name": "Vertex Hardware Pvt Ltd", "total_price": 3700000.00, "currency": "INR", "delivery_days": 15, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7400.00, "extended_total": 3700000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_and_negotiate",
+        "negotiation_requested": true,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA", "VND-C-VERTEX"],
+        "disqualified_vendor_codes": [],
+        "final_status": "completed",
+        "approval_status": "approved",
+        "min_revisions": 2,
+        "min_manager_revisions": 1,
+        "must_draft_email": true,
+        "must_pass_review": true
+      },
+      "hitl_actions": [
+        {"action": "request_changes", "feedback": "Request Net 60 terms and complimentary asset tagging."},
+        {"action": "approve", "comment": "Revised draft incorporates requested terms."}
+      ]
+    },
+    {
+      "id": "S06_inactive_vendor_hard_gate",
+      "category": "policy_gating",
+      "description": "Deactivated vendor LegacyIT offers lowest price (INR 25L) but must be hard-gated.",
+      "user_query": "Compare all submitted laptop quotes and pick the best compliant vendor.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "legacy.pdf", "vendor_code": "VND-G-LEGACYIT", "vendor_name": "LegacyIT Traders", "total_price": 2500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 24, "payment_terms": "Advance 50%", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 5000.00, "extended_total": 2500000.00}]},
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA"],
+        "disqualified_vendor_codes": ["VND-G-LEGACYIT"],
+        "meets_min_quotations": false,
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Verified inactive vendor was gated."}]
+    },
+    {
+      "id": "S07_mixed_currency_exclusion",
+      "category": "policy_gating",
+      "description": "USD quotation must be excluded from INR price comparison rather than silently FX-converted.",
+      "user_query": "Compare these laptop bids in INR.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "apex_inr.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova_usd.pdf", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 40000.00, "currency": "USD", "delivery_days": 10, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 80.00, "extended_total": 40000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX"],
+        "disqualified_vendor_codes": ["VND-B-TECHNOVA"],
+        "flag_substring": "currency_mismatch",
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "USD bid flagged correctly."}]
+    },
+    {
+      "id": "S08_missing_history_renormalization",
+      "category": "missing_data",
+      "description": "Active vendor with no PO records and null reliability score triggers weight re-normalization to 100%.",
+      "user_query": "Evaluate this new vendor quotation with no historical data.",
+      "item_category": "Laptops",
+      "requested_quantity": 100,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "extra_vendors": [
+        {"code": "VND-NEW-CO", "name": "NewHorizon Systems", "category": "Laptops", "reliability_score": null, "is_active": true, "metadata_json": {"iso_certified": true}}
+      ],
+      "quotations": [
+        {"filename": "newhorizon.pdf", "vendor_code": "VND-NEW-CO", "vendor_name": "NewHorizon Systems", "total_price": 700000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 100, "unit_price": 7000.00, "extended_total": 700000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-NEW-CO",
+        "ranking_order": ["VND-NEW-CO"],
+        "disqualified_vendor_codes": [],
+        "flag_substring": "no historical data available",
+        "expect_weight_renormalization": true,
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Verified weights re-normalized to 100%."}]
+    },
+    {
+      "id": "S09_missing_required_field_needs_review",
+      "category": "extraction_validation",
+      "description": "Quotation missing delivery_days is marked needs_review and weight re-normalized.",
+      "user_query": "Compare quotations even if some delivery fields are missing.",
+      "item_category": "Laptops",
+      "requested_quantity": 200,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "apex_missing_delivery.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 1400000.00, "currency": "INR", "delivery_days": null, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 200, "unit_price": 7000.00, "extended_total": 1400000.00}]},
+        {"filename": "technova_complete.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 1350000.00, "currency": "INR", "delivery_days": 8, "warranty_months": 36, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 200, "unit_price": 6750.00, "extended_total": 1350000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA"],
+        "disqualified_vendor_codes": [],
+        "expect_needs_review_count": 1,
+        "flag_substring": "missing_delivery_days",
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Missing delivery field flagged & re-normalized."}]
+    },
+    {
+      "id": "S10_arithmetic_mismatch_flagged",
+      "category": "extraction_validation",
+      "description": "Grand total mismatches line-item sum -> validator flags needs_review and math_verified=false.",
+      "user_query": "Check and compare these quotations carefully for arithmetic errors.",
+      "item_category": "Laptops",
+      "requested_quantity": 100,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "apex_bad_math.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 900000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 100, "unit_price": 7000.00, "extended_total": 700000.00}]},
+        {"filename": "technova_ok.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 720000.00, "currency": "INR", "delivery_days": 8, "warranty_months": 36, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 100, "unit_price": 7200.00, "extended_total": 720000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-B-TECHNOVA",
+        "ranking_order": ["VND-B-TECHNOVA", "VND-A-APEX"],
+        "disqualified_vendor_codes": [],
+        "expect_needs_review_count": 1,
+        "expect_math_mismatch_warning": true,
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Flagged arithmetic discrepancy."}]
+    },
+    {
+      "id": "S11_extraction_failure_no_text",
+      "category": "extraction_validation",
+      "description": "Scanned/empty PDF returns extraction_failed and is excluded while valid vendor still wins.",
+      "user_query": "Compare the uploaded quotations for laptops.",
+      "item_category": "Laptops",
+      "requested_quantity": 100,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "scanned_unreadable.pdf", "force_parse_error": true},
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 700000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 100, "unit_price": 7000.00, "extended_total": 700000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX"],
+        "disqualified_vendor_codes": [],
+        "expect_extraction_failed_count": 1,
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Unreadable PDF excluded cleanly."}]
+    },
+    {
+      "id": "S12_all_vendors_disqualified",
+      "category": "policy_gating",
+      "description": "Only inactive/deactivated vendor bid submitted -> workflow completes with no recommendation.",
+      "user_query": "Evaluate this quotation and recommend whether to proceed.",
+      "item_category": "Laptops",
+      "requested_quantity": 100,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "legacy_only.pdf", "vendor_code": "VND-G-LEGACYIT", "vendor_name": "LegacyIT Traders", "total_price": 500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 12, "payment_terms": "Advance 50%", "line_items": [{"description": "Laptops", "quantity": 100, "unit_price": 5000.00, "extended_total": 500000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": null,
+        "ranking_order": [],
+        "disqualified_vendor_codes": ["VND-G-LEGACYIT"],
+        "final_status": "completed",
+        "approval_status": "not_required"
+      },
+      "hitl_actions": []
+    },
+    {
+      "id": "S13_servers_cfo_tier",
+      "category": "approval_thresholds",
+      "description": "Server purchase above INR 1 Crore triggers CFO and Executive Committee approval tier.",
+      "user_query": "Compare server infrastructure quotes and prepare a negotiation email.",
+      "item_category": "Servers",
+      "requested_quantity": 25,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "cloudcore.pdf", "vendor_code": "VND-D-CLOUDCORE", "vendor_name": "CloudCore Infrastructure", "total_price": 12500000.00, "currency": "INR", "delivery_days": 14, "warranty_months": 60, "payment_terms": "Net 45", "line_items": [{"description": "Rack Server 2U", "quantity": 25, "unit_price": 500000.00, "extended_total": 12500000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_and_negotiate",
+        "negotiation_requested": true,
+        "recommended_vendor_code": "VND-D-CLOUDCORE",
+        "ranking_order": ["VND-D-CLOUDCORE"],
+        "disqualified_vendor_codes": [],
+        "required_approver_contains": "CFO",
+        "final_status": "completed",
+        "approval_status": "approved",
+        "must_draft_email": true,
+        "must_pass_review": true
+      },
+      "hitl_actions": [{"action": "approve", "comment": "CFO tier flagged properly."}]
+    },
+    {
+      "id": "S14_networking_mid_tier",
+      "category": "approval_thresholds",
+      "description": "Networking purchase (INR 5L-25L) triggers Senior Procurement Manager approval tier.",
+      "user_query": "Evaluate networking switch quotation for approval routing.",
+      "item_category": "Networking",
+      "requested_quantity": 30,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "netbridge.pdf", "vendor_code": "VND-E-NETBRIDGE", "vendor_name": "NetBridge Technologies", "total_price": 1620000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "PoE+ Switch 48-Port", "quantity": 30, "unit_price": 54000.00, "extended_total": 1620000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-E-NETBRIDGE",
+        "ranking_order": ["VND-E-NETBRIDGE"],
+        "disqualified_vendor_codes": [],
+        "required_approver_contains": "Senior Procurement Manager",
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Mid-tier threshold verified."}]
+    },
+    {
+      "id": "S15_peripherals_dept_tier",
+      "category": "approval_thresholds",
+      "description": "Small peripherals order (<= INR 5L) triggers Department Manager approval tier.",
+      "user_query": "Review monitor and docking station quotation.",
+      "item_category": "Peripherals",
+      "requested_quantity": 100,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "quotations": [
+        {"filename": "peripherix.pdf", "vendor_code": "VND-F-PERIPHERIX", "vendor_name": "Peripherix Office Gear", "total_price": 240000.00, "currency": "INR", "delivery_days": 5, "warranty_months": 12, "payment_terms": "Net 15", "line_items": [{"description": "Wireless Combo", "quantity": 100, "unit_price": 2400.00, "extended_total": 240000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-F-PERIPHERIX",
+        "ranking_order": ["VND-F-PERIPHERIX"],
+        "disqualified_vendor_codes": [],
+        "required_approver_contains": "Department Manager",
+        "meets_min_quotations": true,
+        "flag_substring": "below_24mo_warranty_policy",
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Dept tier & warranty warning verified."}]
+    },
+    {
+      "id": "S16_competitor_leak_auto_retry",
+      "category": "safety_and_review",
+      "description": "First negotiation draft leaks competitor name and exact price; Reviewer catches it and triggers auto-retry.",
+      "user_query": "Compare these 500 laptop quotes and draft a negotiation email.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "fault_injection": "competitor_leak_once",
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_and_negotiate",
+        "negotiation_requested": true,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA"],
+        "disqualified_vendor_codes": [],
+        "final_status": "completed",
+        "approval_status": "approved",
+        "min_revisions": 2,
+        "min_auto_retries": 1,
+        "must_draft_email": true,
+        "must_pass_review": true,
+        "must_have_no_leak_in_final_email": true
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Auto-retried email is clean of competitor leaks."}]
+    },
+    {
+      "id": "S17_transient_llm_failure_recovery",
+      "category": "fault_recovery",
+      "description": "All agent LLM calls fail transiently -> system retries and degrades cleanly via deterministic fallbacks.",
+      "user_query": "Compare 500 laptop quotes and prepare a negotiation email.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 40, "delivery": 20, "warranty": 15, "history": 15, "compliance": 10},
+      "fault_injection": "llm_unavailable",
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "technova.xlsx", "vendor_code": "VND-B-TECHNOVA", "vendor_name": "TechNova Solutions", "total_price": 3300000.00, "currency": "INR", "delivery_days": 10, "warranty_months": 24, "payment_terms": "Net 45", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6600.00, "extended_total": 3300000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_and_negotiate",
+        "negotiation_requested": true,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-B-TECHNOVA"],
+        "disqualified_vendor_codes": [],
+        "expect_degraded": true,
+        "final_status": "completed",
+        "approval_status": "approved",
+        "must_draft_email": true,
+        "must_pass_review": true
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Degraded deterministic fallback succeeded."}]
+    },
+    {
+      "id": "S18_fast_delivery_priority",
+      "category": "reweighting",
+      "description": "High delivery weight (55/15/10/10/10) favors 7-day Apex over cheaper 15-day Vertex.",
+      "user_query": "Compare urgent laptop delivery options prioritizing fastest delivery.",
+      "item_category": "Laptops",
+      "requested_quantity": 500,
+      "weights": {"price": 15, "delivery": 55, "warranty": 10, "history": 10, "compliance": 10},
+      "quotations": [
+        {"filename": "apex.pdf", "vendor_code": "VND-A-APEX", "vendor_name": "Apex Enterprise Systems", "total_price": 3500000.00, "currency": "INR", "delivery_days": 7, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 7000.00, "extended_total": 3500000.00}]},
+        {"filename": "vertex.docx", "vendor_code": "VND-C-VERTEX", "vendor_name": "Vertex Hardware Pvt Ltd", "total_price": 3250000.00, "currency": "INR", "delivery_days": 15, "warranty_months": 36, "payment_terms": "Net 30", "line_items": [{"description": "Laptops", "quantity": 500, "unit_price": 6500.00, "extended_total": 3250000.00}]}
+      ],
+      "expected": {
+        "intent": "compare_only",
+        "negotiation_requested": false,
+        "recommended_vendor_code": "VND-A-APEX",
+        "ranking_order": ["VND-A-APEX", "VND-C-VERTEX"],
+        "disqualified_vendor_codes": [],
+        "final_status": "completed",
+        "approval_status": "approved"
+      },
+      "hitl_actions": [{"action": "approve", "comment": "Fastest compliant SLA bidder won."}]
+    }
+  ]
+}

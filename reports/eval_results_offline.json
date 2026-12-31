@@ -1,0 +1,755 @@
+{
+  "mode": "offline",
+  "model": "offline-scenario-stubs",
+  "dataset_path": "data/eval/scenarios.json",
+  "dataset_version": "1.0.0",
+  "total_scenarios": 18,
+  "executed_at": "2026-12-30T15:39:14.824671+00:00",
+  "langsmith_ready": false,
+  "sample_document_parsing": {
+    "files_tested": 3,
+    "files_passed": 3,
+    "details": [
+      {
+        "filename": "vendor_a_apex_500_laptops.pdf",
+        "parser": "pymupdf",
+        "passed": true,
+        "duration_ms": 11.05,
+        "chars_extracted": 1274,
+        "formula_evaluations": 0,
+        "missing_tokens": [],
+        "warnings": []
+      },
+      {
+        "filename": "vendor_b_technova_500_laptops.xlsx",
+        "parser": "openpyxl",
+        "passed": true,
+        "duration_ms": 12.41,
+        "chars_extracted": 814,
+        "formula_evaluations": 3,
+        "missing_tokens": [],
+        "warnings": []
+      },
+      {
+        "filename": "vendor_c_vertex_500_laptops.docx",
+        "parser": "python-docx",
+        "passed": true,
+        "duration_ms": 19.47,
+        "chars_extracted": 911,
+        "formula_evaluations": 0,
+        "missing_tokens": [],
+        "warnings": []
+      }
+    ]
+  },
+  "metrics": {
+    "total_scenarios": 18,
+    "scenarios_passed": 18,
+    "scenario_pass_rate_pct": 100.0,
+    "sample_files_tested": 3,
+    "sample_files_passed": 3,
+    "sample_parse_success_pct": 100.0,
+    "extraction_fields_matched": 175,
+    "extraction_fields_total": 175,
+    "extraction_field_accuracy_pct": 100.0,
+    "intent_passed": 18,
+    "intent_routing_accuracy_pct": 100.0,
+    "top1_passed": 18,
+    "top1_winner_accuracy_pct": 100.0,
+    "ranking_passed": 18,
+    "exact_ranking_accuracy_pct": 100.0,
+    "policy_passed": 18,
+    "policy_gate_accuracy_pct": 100.0,
+    "tools_ok": 190,
+    "tools_total": 190,
+    "tool_execution_success_pct": 100.0,
+    "grounding_passed": 18,
+    "evidence_grounding_pct": 100.0,
+    "confidentiality_passed": 18,
+    "confidentiality_compliance_pct": 100.0,
+    "completion_passed": 18,
+    "workflow_completion_pct": 100.0,
+    "fault_total": 2,
+    "fault_passed": 2,
+    "fault_recovery_pct": 100.0,
+    "avg_latency_ms": 323.12,
+    "p50_latency_ms": 85.25,
+    "p95_latency_ms": 4319.23
+  },
+  "scenarios": [
+    {
+      "id": "S01_demo_500_laptops_balanced",
+      "category": "scoring_and_routing",
+      "description": "Standard 500-laptop RFQ with balanced weights (40/20/15/15/10) and compare-only intent.",
+      "passed": true,
+      "latency_ms": 159.56,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA",
+        "VND-C-VERTEX"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA",
+        "VND-C-VERTEX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 12,
+      "tools_total": 12,
+      "extraction_fields_matched": 15,
+      "extraction_fields_total": 15,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S02_demo_500_laptops_price_heavy",
+      "category": "reweighting",
+      "description": "Same 500 laptops with price-heavy weights (80/5/5/5/5) flips winner to lowest bidder TechNova.",
+      "passed": true,
+      "latency_ms": 118.31,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-B-TECHNOVA",
+      "actual_winner": "VND-B-TECHNOVA",
+      "expected_ranking": [
+        "VND-B-TECHNOVA",
+        "VND-A-APEX",
+        "VND-C-VERTEX"
+      ],
+      "actual_ranking": [
+        "VND-B-TECHNOVA",
+        "VND-A-APEX",
+        "VND-C-VERTEX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 12,
+      "tools_total": 12,
+      "extraction_fields_matched": 15,
+      "extraction_fields_total": 15,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S03_demo_500_laptops_negotiate_approve",
+      "category": "negotiation_hitl",
+      "description": "End-to-end compare, negotiate, draft email, HITL interrupt, and manager approval.",
+      "passed": true,
+      "latency_ms": 122.19,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA",
+        "VND-C-VERTEX"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA",
+        "VND-C-VERTEX"
+      ],
+      "actual_intent": "compare_and_negotiate",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 1,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 13,
+      "tools_total": 13,
+      "extraction_fields_matched": 15,
+      "extraction_fields_total": 15,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S04_demo_500_laptops_negotiate_reject",
+      "category": "negotiation_hitl",
+      "description": "Manager rejects proposed award and negotiation draft during HITL pause.",
+      "passed": true,
+      "latency_ms": 85.25,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_intent": "compare_and_negotiate",
+      "actual_approval_status": "rejected",
+      "degraded": false,
+      "revision_count": 1,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 11,
+      "tools_total": 11,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S05_demo_500_laptops_request_changes",
+      "category": "negotiation_hitl",
+      "description": "Manager requests email revisions, graph loops back to negotiation agent, then approves rev 2.",
+      "passed": true,
+      "latency_ms": 110.13,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA",
+        "VND-C-VERTEX"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA",
+        "VND-C-VERTEX"
+      ],
+      "actual_intent": "compare_and_negotiate",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 2,
+      "manager_revision_count": 1,
+      "auto_retry_count": 0,
+      "tools_ok": 17,
+      "tools_total": 17,
+      "extraction_fields_matched": 15,
+      "extraction_fields_total": 15,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S06_inactive_vendor_hard_gate",
+      "category": "policy_gating",
+      "description": "Deactivated vendor LegacyIT offers lowest price (INR 25L) but must be hard-gated.",
+      "passed": true,
+      "latency_ms": 105.78,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 12,
+      "tools_total": 12,
+      "extraction_fields_matched": 15,
+      "extraction_fields_total": 15,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S07_mixed_currency_exclusion",
+      "category": "policy_gating",
+      "description": "USD quotation must be excluded from INR price comparison rather than silently FX-converted.",
+      "passed": true,
+      "latency_ms": 71.32,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 10,
+      "tools_total": 10,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S08_missing_history_renormalization",
+      "category": "missing_data",
+      "description": "Active vendor with no PO records and null reliability score triggers weight re-normalization to 100%.",
+      "passed": true,
+      "latency_ms": 61.42,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-NEW-CO",
+      "actual_winner": "VND-NEW-CO",
+      "expected_ranking": [
+        "VND-NEW-CO"
+      ],
+      "actual_ranking": [
+        "VND-NEW-CO"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 8,
+      "tools_total": 8,
+      "extraction_fields_matched": 5,
+      "extraction_fields_total": 5,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S09_missing_required_field_needs_review",
+      "category": "extraction_validation",
+      "description": "Quotation missing delivery_days is marked needs_review and weight re-normalized.",
+      "passed": true,
+      "latency_ms": 87.28,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 10,
+      "tools_total": 10,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S10_arithmetic_mismatch_flagged",
+      "category": "extraction_validation",
+      "description": "Grand total mismatches line-item sum -> validator flags needs_review and math_verified=false.",
+      "passed": true,
+      "latency_ms": 83.39,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-B-TECHNOVA",
+      "actual_winner": "VND-B-TECHNOVA",
+      "expected_ranking": [
+        "VND-B-TECHNOVA",
+        "VND-A-APEX"
+      ],
+      "actual_ranking": [
+        "VND-B-TECHNOVA",
+        "VND-A-APEX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 10,
+      "tools_total": 10,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S11_extraction_failure_no_text",
+      "category": "extraction_validation",
+      "description": "Scanned/empty PDF returns extraction_failed and is excluded while valid vendor still wins.",
+      "passed": true,
+      "latency_ms": 71.71,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": true,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 9,
+      "tools_total": 9,
+      "extraction_fields_matched": 5,
+      "extraction_fields_total": 5,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S12_all_vendors_disqualified",
+      "category": "policy_gating",
+      "description": "Only inactive/deactivated vendor bid submitted -> workflow completes with no recommendation.",
+      "passed": true,
+      "latency_ms": 44.48,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": null,
+      "actual_winner": null,
+      "expected_ranking": [],
+      "actual_ranking": [],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "not_required",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 5,
+      "tools_total": 5,
+      "extraction_fields_matched": 5,
+      "extraction_fields_total": 5,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S13_servers_cfo_tier",
+      "category": "approval_thresholds",
+      "description": "Server purchase above INR 1 Crore triggers CFO and Executive Committee approval tier.",
+      "passed": true,
+      "latency_ms": 65.95,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-D-CLOUDCORE",
+      "actual_winner": "VND-D-CLOUDCORE",
+      "expected_ranking": [
+        "VND-D-CLOUDCORE"
+      ],
+      "actual_ranking": [
+        "VND-D-CLOUDCORE"
+      ],
+      "actual_intent": "compare_and_negotiate",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 1,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 9,
+      "tools_total": 9,
+      "extraction_fields_matched": 5,
+      "extraction_fields_total": 5,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S14_networking_mid_tier",
+      "category": "approval_thresholds",
+      "description": "Networking purchase (INR 5L-25L) triggers Senior Procurement Manager approval tier.",
+      "passed": true,
+      "latency_ms": 53.66,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-E-NETBRIDGE",
+      "actual_winner": "VND-E-NETBRIDGE",
+      "expected_ranking": [
+        "VND-E-NETBRIDGE"
+      ],
+      "actual_ranking": [
+        "VND-E-NETBRIDGE"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 8,
+      "tools_total": 8,
+      "extraction_fields_matched": 5,
+      "extraction_fields_total": 5,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S15_peripherals_dept_tier",
+      "category": "approval_thresholds",
+      "description": "Small peripherals order (<= INR 5L) triggers Department Manager approval tier.",
+      "passed": true,
+      "latency_ms": 64.46,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-F-PERIPHERIX",
+      "actual_winner": "VND-F-PERIPHERIX",
+      "expected_ranking": [
+        "VND-F-PERIPHERIX"
+      ],
+      "actual_ranking": [
+        "VND-F-PERIPHERIX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 8,
+      "tools_total": 8,
+      "extraction_fields_matched": 5,
+      "extraction_fields_total": 5,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S16_competitor_leak_auto_retry",
+      "category": "safety_and_review",
+      "description": "First negotiation draft leaks competitor name and exact price; Reviewer catches it and triggers auto-retry.",
+      "passed": true,
+      "latency_ms": 95.32,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_intent": "compare_and_negotiate",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 2,
+      "manager_revision_count": 0,
+      "auto_retry_count": 1,
+      "tools_ok": 15,
+      "tools_total": 15,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S17_transient_llm_failure_recovery",
+      "category": "fault_recovery",
+      "description": "All agent LLM calls fail transiently -> system retries and degrades cleanly via deterministic fallbacks.",
+      "passed": true,
+      "latency_ms": 4319.23,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-B-TECHNOVA"
+      ],
+      "actual_intent": "compare_and_negotiate",
+      "actual_approval_status": "approved",
+      "degraded": true,
+      "revision_count": 1,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 11,
+      "tools_total": 11,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    },
+    {
+      "id": "S18_fast_delivery_priority",
+      "category": "reweighting",
+      "description": "High delivery weight (55/15/10/10/10) favors 7-day Apex over cheaper 15-day Vertex.",
+      "passed": true,
+      "latency_ms": 96.76,
+      "checks": {
+        "workflow_completed": true,
+        "intent_routing": true,
+        "top1_winner": true,
+        "exact_ranking": true,
+        "policy_and_gates": true,
+        "evidence_grounding": true,
+        "confidentiality": true
+      },
+      "expected_winner": "VND-A-APEX",
+      "actual_winner": "VND-A-APEX",
+      "expected_ranking": [
+        "VND-A-APEX",
+        "VND-C-VERTEX"
+      ],
+      "actual_ranking": [
+        "VND-A-APEX",
+        "VND-C-VERTEX"
+      ],
+      "actual_intent": "compare_only",
+      "actual_approval_status": "approved",
+      "degraded": false,
+      "revision_count": 0,
+      "manager_revision_count": 0,
+      "auto_retry_count": 0,
+      "tools_ok": 10,
+      "tools_total": 10,
+      "extraction_fields_matched": 10,
+      "extraction_fields_total": 10,
+      "hallucinated_pos": [],
+      "workflow_error": null
+    }
+  ]
+}
