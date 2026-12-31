@@ -60,6 +60,127 @@ ProcureAI processes the request by:
 6. Requesting human approval before proceeding with sensitive actions.
 7. Generating a comprehensive procurement analysis report.
 
+## Running the Application
+
+### 1. Configure Environment Variables
+
+Create a `.env` file from the provided template and set at least your `GEMINI_API_KEY`:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+For staging or production, also replace `JWT_SECRET_KEY` with a strong random secret (at least 32 characters).
+
+---
+
+### 2. Option A: Run with Docker Compose (Recommended)
+
+**Prerequisites:** Docker and Docker Compose.
+
+Build and start PostgreSQL, the FastAPI backend, and the Streamlit frontend:
+
+```bash
+docker compose up --build
+```
+
+To run in the background (detached mode):
+
+```bash
+docker compose up --build -d
+```
+
+On startup, the backend container automatically:
+1. Waits for PostgreSQL to become healthy.
+2. Runs Alembic database migrations (`alembic upgrade head`).
+3. Seeds vendors, purchase history, and demo users (`AUTO_SEED_DB=true`).
+4. Indexes procurement policies and vendor history into ChromaDB (`AUTO_INDEX_RAG=true`).
+
+To stop the containers:
+
+```bash
+docker compose down
+```
+
+To stop and remove persisted volumes (database, uploads, vector store, and model cache):
+
+```bash
+docker compose down -v
+```
+
+---
+
+### 3. Option B: Run Locally (Without Docker)
+
+**Prerequisites:**
+- Python `>= 3.12`
+- [`uv`](https://docs.astral.sh/uv/) package manager
+- A running PostgreSQL 16 instance matching `DATABASE_URL` in `.env` (default: `postgresql+asyncpg://procureai:procureai_dev_password@localhost:5432/procureai`)
+
+**Step 1: Install dependencies**
+
+```bash
+uv sync --group frontend
+```
+
+*(Optionally include `--group dev` to install test and lint tooling such as `pytest` and `ruff`.)*
+
+**Step 2: Run database migrations**
+
+```bash
+uv run alembic upgrade head
+```
+
+**Step 3: Seed initial data and demo users (idempotent)**
+
+```bash
+uv run python -m scripts.seed_db
+```
+
+**Step 4: Index procurement policies and vendor history into ChromaDB**
+
+```bash
+uv run python -m scripts.index_rag
+```
+
+**Step 5: Start the FastAPI backend**
+
+```bash
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+**Step 6: Start the Streamlit frontend** (in a separate terminal)
+
+```bash
+uv run streamlit run frontend/dashboard.py --server.port 8501
+```
+
+*(By default the frontend connects to `API_BASE_URL=http://localhost:8000`.)*
+
+---
+
+### Service URLs
+
+| Service | URL |
+|---|---|
+| Streamlit Dashboard | http://localhost:8501 |
+| FastAPI Backend | http://localhost:8000 |
+| Interactive API Docs (Swagger) | http://localhost:8000/docs |
+| Health Check | http://localhost:8000/api/v1/health |
+
+### Running Tests
+
+```bash
+uv sync --group dev
+uv run pytest
+```
+
 ## Project Objective
 
 The primary objective of ProcureAI is to demonstrate how agentic AI, RAG, structured tool calling, and backend engineering can be combined to build reliable, scalable, and business-oriented AI applications.
