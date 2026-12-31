@@ -1,15 +1,3 @@
----
-title: ProcureAI
-emoji: 🤖
-colorFrom: blue
-colorTo: indigo
-sdk: gradio
-sdk_version: 6.34.0
-python_version: "3.12"
-app_file: app.py
-pinned: false
----
-
 # ProcureAI – Autonomous Procurement Intelligence Platform
 
 ProcureAI is an AI-powered multi-agent procurement intelligence platform designed to streamline and automate enterprise procurement workflows. Built using Python, FastAPI, LangGraph, and Retrieval-Augmented Generation (RAG), the platform leverages specialized AI agents to analyse vendor quotations, retrieve historical procurement information, evaluate supplier performance, generate purchasing recommendations, and assist with vendor negotiations.
