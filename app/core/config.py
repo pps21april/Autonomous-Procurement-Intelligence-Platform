@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,13 +36,26 @@ class Settings(BaseSettings):
     @field_validator("database_url", mode="before")
     @classmethod
     def _normalize_database_url(cls, value: str) -> str:
-        """Ensure managed Postgres URLs (postgres:// or postgresql://) use asyncpg."""
+        """Ensure managed Postgres URLs (e.g. Neon) work with SQLAlchemy + asyncpg."""
         if not isinstance(value, str):
             return value
         if value.startswith("postgres://"):
-            return "postgresql+asyncpg://" + value.removeprefix("postgres://")
-        if value.startswith("postgresql://"):
-            return "postgresql+asyncpg://" + value.removeprefix("postgresql://")
+            value = "postgresql+asyncpg://" + value.removeprefix("postgres://")
+        elif value.startswith("postgresql://"):
+            value = "postgresql+asyncpg://" + value.removeprefix("postgresql://")
+
+        if value.startswith("postgresql+asyncpg://") and "?" in value:
+            parts = urlsplit(value)
+            query_items: list[tuple[str, str]] = []
+            for key, val in parse_qsl(parts.query, keep_blank_values=True):
+                if key == "sslmode":
+                    query_items.append(("ssl", val))
+                elif key == "channel_binding":
+                    # Not supported by asyncpg
+                    continue
+                else:
+                    query_items.append((key, val))
+            value = urlunsplit(parts._replace(query=urlencode(query_items)))
         return value
 
     # Storage
@@ -117,11 +131,19 @@ class Settings(BaseSettings):
         if raw.startswith("sqlite"):
             return None
         if raw.startswith("postgres://"):
-            return "postgresql://" + raw.removeprefix("postgres://")
-        if raw.startswith("postgresql+asyncpg://"):
-            return "postgresql://" + raw.removeprefix("postgresql+asyncpg://")
-        if raw.startswith("postgresql+psycopg://"):
-            return "postgresql://" + raw.removeprefix("postgresql+psycopg://")
+            raw = "postgresql://" + raw.removeprefix("postgres://")
+        elif raw.startswith("postgresql+asyncpg://"):
+            raw = "postgresql://" + raw.removeprefix("postgresql+asyncpg://")
+        elif raw.startswith("postgresql+psycopg://"):
+            raw = "postgresql://" + raw.removeprefix("postgresql+psycopg://")
+
+        if raw.startswith("postgresql://") and "ssl=" in raw and "sslmode=" not in raw:
+            parts = urlsplit(raw)
+            query_items = [
+                ("sslmode", val) if key == "ssl" else (key, val)
+                for key, val in parse_qsl(parts.query, keep_blank_values=True)
+            ]
+            raw = urlunsplit(parts._replace(query=urlencode(query_items)))
         return raw
 
 
