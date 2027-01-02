@@ -7,7 +7,7 @@ Unlike traditional AI chatbots, ProcureAI uses a stateful, tool-driven agent arc
 ## Key Features
 
 - **Multi-Agent Orchestration:** Uses LangGraph to coordinate specialized agents through stateful workflows and conditional execution.
-- **Intelligent Document Processing:** Extracts and structures procurement information from PDF and Excel vendor quotations.
+- **Intelligent Document Processing:** Extracts and structures procurement information from PDF, Excel (XLSX), and Word (DOCX) vendor quotations (up to 10 MB per file by default, configured via `MAX_UPLOAD_SIZE_MB` in backend settings and `maxUploadSize` in `.streamlit/config.toml`).
 - **RAG-Based Knowledge Retrieval:** Retrieves relevant procurement policies, historical purchase records, and vendor information using semantic search.
 - **Automated Vendor Evaluation:** Compares vendors based on pricing, delivery timelines, warranty, historical performance, and compliance using configurable weighted scoring.
 - **AI-Powered Negotiation Assistance:** Generates vendor-specific negotiation strategies and professional negotiation email drafts.
@@ -29,8 +29,8 @@ Unlike traditional AI chatbots, ProcureAI uses a stateful, tool-driven agent arc
 | Relational Database | PostgreSQL |
 | Vector Database | ChromaDB |
 | Embeddings | Sentence Transformers |
-| Document Processing | PyMuPDF, OpenPyXL |
-| Frontend | Streamlit |
+| Document Processing | PyMuPDF, OpenPyXL, python-docx |
+| Frontend | Streamlit (bundled Manrope font, Plotly) |
 | Monitoring | LangSmith |
 | Deployment | Docker |
 
@@ -173,6 +173,18 @@ uv run streamlit run frontend/dashboard.py --server.port 8501
 | FastAPI Backend | http://localhost:8000 |
 | Interactive API Docs (Swagger) | http://localhost:8000/docs |
 | Health Check | http://localhost:8000/api/v1/health |
+
+### Dashboard Pages & Demo Accounts
+
+The Streamlit dashboard includes 4 pages (**Analysis Studio**, **Runs & History**, **Vendor & Policy Explorer**, and **Admin Panel**) with bundled Manrope `.woff2` fonts copied into the frontend Docker image (`frontend/assets/fonts/` + `.streamlit/config.toml`).
+
+When `SHOW_DEMO_LOGIN=true` (default in local/dev), quick role-switcher buttons authenticate against `POST /api/v1/auth/login`:
+
+| Role | Demo Email | Default Password | Capabilities |
+|---|---|---|---|
+| Analyst (`analyst`) | `analyst@procureai.demo` | `AnalystDemo123!` | Upload quotations, run analyses, inspect reports |
+| Manager (`procurement_manager`) | `manager@procureai.demo` | `ManagerDemo123!` | Approve, reject, or request changes on paused runs |
+| Admin (`admin`) | `admin@procureai.demo` | `AdminDemo123!` | Reindex ChromaDB, retry failed runs, manage users |
 
 ### Running Tests
 

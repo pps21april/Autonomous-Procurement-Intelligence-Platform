@@ -26,10 +26,10 @@
 
 ## Minute 0:45 – 1:45 | Multi-Format Upload & Analysis Studio
 - Go to **Analysis Studio**.
-- Load the **500 Laptops Sample Pack** (one-click upload of the PDF, XLSX, and DOCX files).
+- Load the **500-laptop sample pack** (one-click upload of the PDF, XLSX, and DOCX files; up to 10 MB each, matching `MAX_UPLOAD_SIZE_MB` and `.streamlit/config.toml`).
 - Show the prompt:
-  > Compare these quotations for 500 laptops considering price, delivery, warranty, and historical performance. Recommend the best vendor and prepare a negotiation email.
-- Keep balanced weights (**40% Price / 20% Delivery / 15% Warranty / 15% History / 10% Compliance**) and click **Run Analysis**.
+  > Compare these vendor quotations for 500 laptops. Consider price, delivery timeline, warranty, vendor reliability, and our historical purchasing data. Recommend the best vendor and prepare a negotiation email.
+- Adjust a scoring weight slider to show live validation (`<100%` displays `Total X%` in `#B42318` and disables **Run analysis**), then restore balanced weights (**40% Price / 20% Delivery / 15% Warranty / 15% History / 10% Compliance** — `Total 100%` in `#0B7A4B`) and click **Run analysis**.
 - As the **7-stage LangGraph pipeline stepper** updates live, narrate:
   1. **Supervisor** routes to `compare_and_negotiate`.
   2. **Document Agent** parses PDF (`PyMuPDF`), evaluates uncached Excel formulas safely via an AST evaluator (`openpyxl`), parses DOCX (`python-docx`), and validates arithmetic.
@@ -50,8 +50,8 @@
 ## Minute 2:45 – 3:45 | RBAC Switch + HITL Revision & Approval
 - Switch sidebar login from **Analyst** → **Manager** (`procurement_manager`).
 - Optionally demonstrate **Request Changes** (*"Ask for extended Net 45/60 terms and complimentary asset tagging"*) → workflow resumes from PostgreSQL checkpoint, loops back to **Negotiation Agent (Revision 2)**, passes Quality Reviewer, and pauses again.
-- Click **Approve** — workflow executes `finalize_report` and completes.
-- Download the **Executive PDF Report** (`?format=pdf`) and open it briefly to show the embedded chart, KPI strip, evidence table, email draft, and audit trail.
+- Click **Approve Recommendation** — workflow executes `finalize_report` and completes.
+- Click **Prepare PDF Report** → **Download PDF** (or **Prepare Markdown** → **Download MD**) and open it briefly to show the embedded chart, KPI strip, evidence table, email draft, and audit trail.
 
 ## Minute 3:45 – 4:30 | Bonus Differentiation: Dynamic Re-weighting & Eval Metrics
 - Open **Runs & History** (or re-run with **Price = 80%**) to show the deterministic winner flip cleanly to **TechNova Solutions (Vendor B)**.

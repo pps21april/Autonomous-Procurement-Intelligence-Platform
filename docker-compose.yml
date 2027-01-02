@@ -63,6 +63,7 @@ services:
     restart: unless-stopped
     environment:
       API_BASE_URL: ${FRONTEND_API_BASE_URL:-http://backend:8000}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-10}
       SHOW_DEMO_LOGIN: ${SHOW_DEMO_LOGIN:-true}
       DEMO_ANALYST_PASSWORD: ${DEMO_ANALYST_PASSWORD:-AnalystDemo123!}
       DEMO_MANAGER_PASSWORD: ${DEMO_MANAGER_PASSWORD:-ManagerDemo123!}
